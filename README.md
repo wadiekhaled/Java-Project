@@ -1,47 +1,11 @@
-# MiniComputer Phase 3
+# MiniComputer
 
-MiniComputer is a Java console simulator. It lets you configure a computer, manage its hardware, and write and run simple CPU programs.
+A Java console project built in three phases. Each folder contains the project as submitted for that phase, including its source code and UML.
 
-## Run in NetBeans
+| Folder | Contents |
+| --- | --- |
+| [Phase 1](Phase-1/) | Basic computer setup, power controls, CPU, RAM, storage, and the first console menu. [UML](Phase-1/docs/phase1-uml.svg) |
+| [Phase 2](Phase-2/) | HDD and SSD, keyboard and printer, hardware upgrades, and the updated console menu. [UML](Phase-2/docs/phase2-uml.svg) |
+| [Phase 3](Phase-3/) | Program execution, RAM addressing, exceptions, and the complete console application. [UML](Phase-3/docs/phase3-uml.svg) · [Final report](Phase-3/docs/phase3-report.md) |
 
-Use JDK 17 or later. In Apache NetBeans, choose **File → Open Project**, select the folder containing `pom.xml`, then choose **Run Project**. Type your answers in the Output panel and press Enter.
-
-You can also build with `mvn package` and run with `java -jar target/minicomputer-1.0.jar`.
-
-## Source packages
-
-- minicomputer.app contains Main and the console menu.
-- minicomputer.hardware contains the simulator classes, programs, instructions, and checked exceptions.
-
-## Class diagram
-
-![Final UML class diagram](docs/phase3-uml.svg)
-
-The earlier diagrams are available for [Phase 1](docs/phase1-uml.svg) and [Phase 2](docs/phase2-uml.svg).
-
-The [final report](docs/phase3-report.md) explains program execution, the RAM address model, and a demonstration of error recovery.
-
-`Computer` has one CPU, one RAM module and one storage device. The abstract class `Storage` keeps the common name, capacity and usage fields. `HDD` and `SSD` extend it and override `read` and `write` with different simulated speeds. The menu calls the same methods on a `Storage` reference, and Java runs the version for the installed drive.
-
-`Printer` and `Keyboard` implement the `Connectable` interface. `Computer` uses an `ArrayList<Connectable>` for connected devices. Calling `connect()` through the interface gives a different message for each device.
-
-RAM is measured in MB and storage in GB. Reads leave the amount of stored data unchanged. Replacing RAM or storage installs an empty component.
-
-## Hardware demo
-
-1. Create a computer with a 4-core, 3200 MHz CPU, 2048 MB of RAM and a 256 GB HDD (storage type 1). Try a negative RAM capacity first to show that the setup asks for a valid number.
-2. Power it on (1), check the status (3) and display its specs (4).
-3. Allocate 512 MB (6) and check that 1536 MB remains (5). Try allocating 2000 MB to show that an oversized request is rejected.
-4. Release 256 MB (7) and check that 256 MB is still in use (5).
-5. Write 20 GB to the HDD (9), read 5 GB (11), remove 5 GB (10), and check that 15 GB is still stored (8).
-6. Connect the printer and keyboard (15), list both (17), and disconnect the printer (16). List the devices again (17).
-7. Try replacing the storage while the computer is on (12). The upgrade is refused. Shut down (2), then install a 512 GB SSD (12), 4096 MB of RAM (13), and an 8-core CPU (14).
-8. Power on (1) and display the new specifications (4). Write 20 GB (9) and read 5 GB (11) on the SSD. Compare the reported speeds with the HDD. Shut down (2) and exit (0).
-
-## Program demo
-
-1. Set up a computer with at least 128 MB of free RAM, then power it on (1).
-2. Choose Run a program (19), then Calculator (1). Expect `Output: 25` and `RAM[100] = 25`.
-3. Run Memory example (2). Expect `RAM[10] = 8` and `RAM[11] = 3`.
-4. Run Division by zero (3). Expect an error and `Memory released.` Run Calculator again to show recovery.
-5. Use option 18 to enter your own instructions, option 20 to view ACC and PC, and option 5 to check RAM usage after a run.
+To run a phase, open its folder as a separate project in NetBeans with JDK 17 and select **Run Project**. Each folder has its own `pom.xml` and `nbactions.xml`.
