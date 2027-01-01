@@ -116,4 +116,25 @@ public class Computer {
                 + "RAM: " + ram.getTotalMB() + " MB total\n"
                 + storage.getSpecifications();
     }
+
+    public void runProgram(Program program) throws ComputerPoweredOffException,
+            InsufficientMemoryException, InvalidInstructionException, InvalidMemoryAddressException {
+        if (!poweredOn) {
+            throw new ComputerPoweredOffException("Power on the computer before running a program.");
+        }
+        System.out.println("Program: " + program.getName());
+        System.out.println("Loading program into RAM...");
+        ram.loadProgram(program);
+        try {
+            System.out.println("Starting CPU execution...");
+            cpu.execute(ram);
+            for (int address : ram.getWrittenAddresses()) {
+                System.out.println("RAM[" + address + "] = " + ram.readData(address));
+            }
+            System.out.println("Program completed successfully.");
+        } finally {
+            ram.releaseProgram();
+            System.out.println("Memory released.");
+        }
+    }
 }

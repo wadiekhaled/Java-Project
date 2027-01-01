@@ -1,12 +1,19 @@
 package minicomputer.app;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 import minicomputer.hardware.CPU;
 import minicomputer.hardware.Computer;
+import minicomputer.hardware.ComputerPoweredOffException;
 import minicomputer.hardware.Connectable;
 import minicomputer.hardware.HDD;
+import minicomputer.hardware.Instruction;
+import minicomputer.hardware.InsufficientMemoryException;
+import minicomputer.hardware.InvalidInstructionException;
+import minicomputer.hardware.InvalidMemoryAddressException;
 import minicomputer.hardware.Keyboard;
 import minicomputer.hardware.Printer;
+import minicomputer.hardware.Program;
 import minicomputer.hardware.RAM;
 import minicomputer.hardware.SSD;
 import minicomputer.hardware.Storage;
@@ -67,6 +74,7 @@ public class Main {
     private static void runMenu(Scanner input, Computer computer) {
         Connectable printer = new Printer();
         Connectable keyboard = new Keyboard();
+        ArrayList<Program> programs = createExamplePrograms();
         int choice = 1;
 
         while (choice > 0) {
@@ -160,10 +168,94 @@ public class Main {
                 manageDevice(input, computer, printer, keyboard, choice == 15);
             } else if (choice == 17) {
                 System.out.println(computer.getConnectedDevices());
-            } else if (choice > 17) {
+            } else if (choice == 18) {
+                Program program = readProgram(input);
+                if (program != null) {
+                    programs.add(program);
+                    System.out.println("Program saved for this session.");
+                }
+            } else if (choice == 19) {
+                runSelectedProgram(input, computer, programs);
+            } else if (choice == 20) {
+                System.out.println("ACC: " + computer.getCpu().getAccumulator());
+                System.out.println("PC: " + computer.getCpu().getProgramCounter());
+            } else if (choice > 20) {
                 System.out.println("Choose one of the listed options.");
             }
         }
+    }
+
+    private static Program readProgram(Scanner input) {
+        String name = readName(input, "Program name: ");
+        if (name == null) {
+            return null;
+        }
+        int memory = readNumber(input, "Required memory (MB): ", 1);
+        if (memory == -1) {
+            return null;
+        }
+        int count = readNumber(input, "Number of instructions: ", 1);
+        if (count == -1) {
+            return null;
+        }
+        if (count > memory) {
+            System.out.println("The program needs at least one memory slot per instruction.");
+            return null;
+        }
+        Program program = new Program(name, memory);
+        System.out.println("Commands: LOAD, ADD, SUB, DIV, STORE, PRINT, HALT.");
+        for (int i = 0; i < count; i++) {
+            String text = readName(input, "Instruction " + (i + 1) + ": ");
+            if (text == null) {
+                return null;
+            }
+            program.addInstruction(new Instruction(text));
+        }
+        return program;
+    }
+
+    private static void runSelectedProgram(Scanner input, Computer computer,
+            ArrayList<Program> programs) {
+        for (int i = 0; i < programs.size(); i++) {
+            System.out.println((i + 1) + ". " + programs.get(i).getName()
+                    + " (" + programs.get(i).getRequiredMemoryMB() + " MB)");
+        }
+        int choice = readNumber(input, "Program (0 to cancel): ", 0);
+        if (choice <= 0) {
+            return;
+        }
+        if (choice > programs.size()) {
+            System.out.println("Choose one of the listed programs.");
+            return;
+        }
+        try {
+            computer.runProgram(programs.get(choice - 1));
+        } catch (ComputerPoweredOffException | InsufficientMemoryException
+                | InvalidInstructionException | InvalidMemoryAddressException ex) {
+            System.out.println("Program failed: " + ex.getMessage());
+        }
+    }
+
+    private static ArrayList<Program> createExamplePrograms() {
+        ArrayList<Program> programs = new ArrayList<>();
+        programs.add(example("Calculator", 128, new String[]{
+            "LOAD 10", "ADD 20", "SUB 5", "STORE 100", "PRINT", "HALT"
+        }));
+        programs.add(example("Memory example", 16, new String[]{
+            "LOAD 8", "STORE 10", "LOAD 3", "STORE 11", "PRINT", "HALT"
+        }));
+        programs.add(example("Division by zero", 8, new String[]{
+            "LOAD 12", "DIV 0", "PRINT", "HALT"
+        }));
+        return programs;
+    }
+
+    private static Program example(String name, int memory, String[] steps) {
+        Program program = new Program(name, memory);
+        for (String step : steps) {
+            program.addInstruction(new Instruction(step));
+        }
+        return program;
     }
 
     private static void upgradeHardware(Scanner input, Computer computer, int choice) {
@@ -235,6 +327,9 @@ public class Main {
         System.out.println("15. Connect a device");
         System.out.println("16. Disconnect a device");
         System.out.println("17. Show connected devices");
+        System.out.println("18. Create a program");
+        System.out.println("19. Run a program");
+        System.out.println("20. Show CPU registers");
         System.out.println("0. Exit");
     }
 
